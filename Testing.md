@@ -26,7 +26,7 @@ flowchart TD
 
     subgraph SELF["Self-hosted suites (Specs)"]
         direction TB
-        CUT["<b>specs.core.UnitTests</b><br/>[Container: net10.0]<br/>340 results"]:::app
+        CUT["<b>specs.core.UnitTests</b><br/>[Container: net10.0]<br/>345 results"]:::app
         BUT["<b>specs.BDD.UnitTests</b><br/>[Container: net10.0]<br/>149 results"]:::app
         AIT["<b>specs.BDD.IntegrationTests</b><br/>[Container: net10.0]<br/>34 results, 5 pending"]:::app
         TPI["<b>...TestingPlatform.IntegrationTests</b><br/>[Container: MTP app]<br/>Same 34 specs"]:::app
@@ -34,7 +34,7 @@ flowchart TD
 
     subgraph NUNIT["NUnit suites"]
         direction TB
-        AUT["<b>specs.BDD.VSTestAdapter.Tests</b><br/>[Container: NUnit + Moq]<br/>277 results"]:::external
+        AUT["<b>specs.BDD.VSTestAdapter.Tests</b><br/>[Container: NUnit + Moq]<br/>282 results"]:::external
         TPT["<b>...TestingPlatform.Tests</b><br/>[Container: NUnit on MTP]<br/>70 results"]:::external
     end
 
@@ -63,14 +63,14 @@ flowchart TD
 
 | Project | Type | Framework | Covers |
 |---------|------|-----------|--------|
-| [tests/specs.core.UnitTests](https://github.com/yozepi/Specs/blob/develop/tests/specs.core.UnitTests) | Unit | Specs (`Specifications` + `[Feature]`), NFluent, Autofac.Extras.Moq | Builder, immutable tree, `TestCaseExecutor`, `ActExceptionContext`, adapters, pending metadata, test locations |
-| [tests/specs.BDD.UnitTests](https://github.com/yozepi/Specs/blob/develop/tests/specs.BDD.UnitTests) | Unit | Specs, NFluent | `Specifications`, `ContextBuilder`, `AssertBuilder` / `AssertBuilderAsync`, `FeatureAttribute`, pending syntax, `ShouldThrow` |
-| [tests/specs.BDD.VSTestAdapter.Tests](https://github.com/yozepi/Specs/blob/develop/tests/specs.BDD.VSTestAdapter.Tests) | Unit | NUnit 3.14, NFluent, Moq 4.20 | Discovery, conversion, execution, grouping, filtering, source locations |
-| [tests/specs.BDD.IntegrationTests](https://github.com/yozepi/Specs/blob/develop/tests/specs.BDD.IntegrationTests) | Integration | Specs, NFluent | End-to-end VSTest pipeline: `CalculatorSpecs`, `StringSpecs`, `AsyncAndExceptionSpecs`, `PendingSpecs` |
-| [tests/mtp/specs.BDD.TestingPlatform.Tests](https://github.com/yozepi/Specs/blob/develop/tests/mtp/specs.BDD.TestingPlatform.Tests) | Unit + E2E | NUnit on MTP (`NUnit3TestAdapter` 6.3.1), NFluent, Moq | Tree building, paths, selection, node factory, console report, settings; launches the MTP integration app |
-| [tests/mtp/specs.BDD.TestingPlatform.IntegrationTests](https://github.com/yozepi/Specs/blob/develop/tests/mtp/specs.BDD.TestingPlatform.IntegrationTests) | Integration | Specs MTP runner | Links `tests/specs.BDD.IntegrationTests/*.cs`; must match the VSTest totals (34 / 29 passed / 5 pending) |
+| [tests/specs.core.UnitTests](https://github.com/yozepi/Specs/blob/main/tests/specs.core.UnitTests) | Unit | Specs (`Specifications` + `[Feature]`), NFluent, Autofac.Extras.Moq | Builder, immutable tree, `TestCaseExecutor`, `ActExceptionContext`, adapters, pending metadata, test locations |
+| [tests/specs.BDD.UnitTests](https://github.com/yozepi/Specs/blob/main/tests/specs.BDD.UnitTests) | Unit | Specs, NFluent | `Specifications`, `ContextBuilder`, `AssertBuilder` / `AssertBuilderAsync`, `FeatureAttribute`, pending syntax, `ShouldThrow` |
+| [tests/specs.BDD.VSTestAdapter.Tests](https://github.com/yozepi/Specs/blob/main/tests/specs.BDD.VSTestAdapter.Tests) | Unit | NUnit 3.14, NFluent, Moq 4.20 | Discovery, conversion, execution, grouping, filtering, source locations |
+| [tests/specs.BDD.IntegrationTests](https://github.com/yozepi/Specs/blob/main/tests/specs.BDD.IntegrationTests) | Integration | Specs, NFluent | End-to-end VSTest pipeline: `CalculatorSpecs`, `StringSpecs`, `AsyncAndExceptionSpecs`, `PendingSpecs` |
+| [tests/mtp/specs.BDD.TestingPlatform.Tests](https://github.com/yozepi/Specs/blob/main/tests/mtp/specs.BDD.TestingPlatform.Tests) | Unit + E2E | NUnit on MTP (`NUnit3TestAdapter` 6.3.1), NFluent, Moq | Tree building, paths, selection, node factory, console report, settings; launches the MTP integration app |
+| [tests/mtp/specs.BDD.TestingPlatform.IntegrationTests](https://github.com/yozepi/Specs/blob/main/tests/mtp/specs.BDD.TestingPlatform.IntegrationTests) | Integration | Specs MTP runner | Links `tests/specs.BDD.IntegrationTests/*.cs`; must match the VSTest totals (34 / 29 passed / 5 pending) |
 
-All test projects target `net10.0` and are non-packable via [tests/Directory.Build.props](https://github.com/yozepi/Specs/blob/develop/tests/Directory.Build.props).
+All test projects target `net10.0` and are non-packable via [tests/Directory.Build.props](https://github.com/yozepi/Specs/blob/main/tests/Directory.Build.props).
 
 ## Running Tests
 
@@ -80,7 +80,7 @@ All test projects target `net10.0` and are non-packable via [tests/Directory.Bui
 dotnet test Specs.sln
 ```
 
-Expected: 800 results — 787 passed, 13 skipped (pending specs, by design).
+Expected: 810 results — 797 passed, 13 skipped (pending specs, by design).
 
 ### All MTP-mode suites
 
@@ -116,7 +116,7 @@ dotnet test tests/specs.core.UnitTests/specs.core.UnitTests.csproj --collect:"XP
 
 ## Frameworks & Libraries
 
-Versions are centrally managed in [Directory.Packages.props](https://github.com/yozepi/Specs/blob/develop/Directory.Packages.props).
+Versions are centrally managed in [Directory.Packages.props](https://github.com/yozepi/Specs/blob/main/Directory.Packages.props).
 
 | Library | Purpose | Version |
 |---------|---------|---------|
@@ -141,7 +141,7 @@ Versions are centrally managed in [Directory.Packages.props](https://github.com/
 
 ### Self-hosted structure
 
-From [ContextBuilder_Tests.cs](https://github.com/yozepi/Specs/blob/develop/tests/specs.BDD.UnitTests/ContextBuilder_Tests.cs):
+From [ContextBuilder_Tests.cs](https://github.com/yozepi/Specs/blob/main/tests/specs.BDD.UnitTests/ContextBuilder_Tests.cs):
 
 ```csharp
 public class ContextBuilder_Tests : Specifications
@@ -195,7 +195,7 @@ tests/
 
 ### Auto-mocking in core specs
 
-[TestCaseExecutor_Tests.cs](https://github.com/yozepi/Specs/blob/develop/tests/specs.core.UnitTests/Framework/Processors/TestExecutors/TestCaseExecutor_Tests.cs) creates a fresh `AutoMock` per spec:
+[TestCaseExecutor_Tests.cs](https://github.com/yozepi/Specs/blob/main/tests/specs.core.UnitTests/Framework/Processors/TestExecutors/TestCaseExecutor_Tests.cs) creates a fresh `AutoMock` per spec:
 
 ```csharp
 BeforeEach(() =>
@@ -211,7 +211,7 @@ BeforeEach(() =>
 
 ### Real fixtures in adapter tests
 
-Adapter tests avoid mocking the Specs pipeline itself. They build real VSTest `TestCase` objects pointing at small fixture suites in `TestFixtures/`, then run them. From [TestInvoker_Tests.cs](https://github.com/yozepi/Specs/blob/develop/tests/specs.BDD.VSTestAdapter.Tests/Execution/TestInvoker_Tests.cs):
+Adapter tests avoid mocking the Specs pipeline itself. They build real VSTest `TestCase` objects pointing at small fixture suites in `TestFixtures/`, then run them. From [TestInvoker_Tests.cs](https://github.com/yozepi/Specs/blob/main/tests/specs.BDD.VSTestAdapter.Tests/Execution/TestInvoker_Tests.cs):
 
 ```csharp
 [Test]

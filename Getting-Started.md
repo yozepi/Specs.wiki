@@ -1,6 +1,6 @@
 # Getting Started
 
-> Clone, build, and test the Specs repository. This page is for **contributors** working on the framework itself.
+> Clone, build, and test the Specs repository. This page is for **contributors** working on the framework itself. Source code: [github.com/yozepi/Specs](https://github.com/yozepi/Specs).
 
 > **Want to use Specs in your own tests?** Go to the [Usage Guide](Usage-Guide) instead — it covers installing the packages, scaffolding a project, and writing specs.
 
@@ -9,10 +9,21 @@
 | # | Requirement | Version | Needed By | Install |
 |---|-------------|---------|-----------|---------|
 | 1 | Git | Any recent | Cloning; MinVer reads git tags to compute package versions | [git-scm.com](https://git-scm.com/) |
-| 2 | .NET SDK | 10.0.400+ (`rollForward: latestFeature`, no prereleases) | Building every project; pinned in [global.json](https://github.com/yozepi/Specs/blob/develop/global.json) | [dot.net](https://dotnet.microsoft.com/download/dotnet/10.0) |
+| 2 | .NET SDK | 10.0.400+ (`rollForward: latestFeature`, no prereleases) | Building every project; pinned in [global.json](https://github.com/yozepi/Specs/blob/main/global.json) | [dot.net](https://dotnet.microsoft.com/download/dotnet/10.0) |
 | 3 | IDE (optional) | See [IDE Setup](#ide-setup) | Running and debugging specs interactively | — |
 
 No other tooling is required: the framework has no database, container, network, or secret dependencies.
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Deliverables | .NET Standard 2.1, C# 10 (C# 12 for the MTP runner), nullable reference types, implicit usings |
+| VSTest runner | Microsoft.TestPlatform.ObjectModel 17.8.0, System.Reflection.Metadata 6.0.0 |
+| MTP runner | Microsoft.Testing.Platform 2.5.1 + Microsoft.Testing.Platform.MSBuild 2.5.1 |
+| Test projects | net10.0; Specs itself, NUnit 3.14 (runner tests), NFluent 3.1, Moq 4.20, Autofac.Extras.Moq 7.0 |
+| Build | .NET SDK 10.0.400 (`global.json`), central package management, MinVer 8.0 (git-tag versions) |
+| CI/CD | GitHub Actions; nuget.org Trusted Publishing (OIDC) |
 
 ## Clone & Build
 
@@ -28,7 +39,7 @@ The repo root holds two solutions (`Specs.sln` and `Specs.Mtp.slnx`), so every r
 | Solution | Contents | `dotnet test` mode |
 |----------|----------|--------------------|
 | `Specs.sln` | All five `src/` projects + the four VSTest-hosted test projects | VSTest |
-| `Specs.Mtp.slnx` | `specs.core`, `specs.BDD`, `specs.BDD.TestingPlatform` + the two MTP test projects | Microsoft.Testing.Platform (via [tests/mtp/global.json](https://github.com/yozepi/Specs/blob/develop/tests/mtp/global.json)) |
+| `Specs.Mtp.slnx` | `specs.core`, `specs.BDD`, `specs.BDD.TestingPlatform` + the two MTP test projects | Microsoft.Testing.Platform (via [tests/mtp/global.json](https://github.com/yozepi/Specs/blob/main/tests/mtp/global.json)) |
 
 ## Configuration
 
@@ -36,10 +47,10 @@ None. The build reads shared settings from files in the repo:
 
 | File | Purpose |
 |------|---------|
-| [global.json](https://github.com/yozepi/Specs/blob/develop/global.json) | SDK version pin |
-| [Directory.Build.props](https://github.com/yozepi/Specs/blob/develop/Directory.Build.props) | Nullable, implicit usings, XML docs, NuGet metadata, symbols, MinVer |
-| [Directory.Packages.props](https://github.com/yozepi/Specs/blob/develop/Directory.Packages.props) | Central package versions — do **not** put `Version=` on a `PackageReference` |
-| [tests/Directory.Build.props](https://github.com/yozepi/Specs/blob/develop/tests/Directory.Build.props) | Marks test projects non-packable and turns XML docs off |
+| [global.json](https://github.com/yozepi/Specs/blob/main/global.json) | SDK version pin |
+| [Directory.Build.props](https://github.com/yozepi/Specs/blob/main/Directory.Build.props) | Nullable, implicit usings, XML docs, NuGet metadata, symbols, MinVer |
+| [Directory.Packages.props](https://github.com/yozepi/Specs/blob/main/Directory.Packages.props) | Central package versions — do **not** put `Version=` on a `PackageReference` |
+| [tests/Directory.Build.props](https://github.com/yozepi/Specs/blob/main/tests/Directory.Build.props) | Marks test projects non-packable and turns XML docs off |
 
 ## Running Tests
 
@@ -62,14 +73,14 @@ dotnet test --solution ../../Specs.Mtp.slnx
 
 | Test Suite | Project | Host | Results |
 |-----------|---------|------|---------|
-| Core unit specs | `tests/specs.core.UnitTests` | Specs VSTest adapter | 340 |
+| Core unit specs | `tests/specs.core.UnitTests` | Specs VSTest adapter | 345 |
 | BDD API specs | `tests/specs.BDD.UnitTests` | Specs VSTest adapter | 149 |
-| VSTest adapter tests | `tests/specs.BDD.VSTestAdapter.Tests` | NUnit | 277 (8 pending fixture specs reported as Skipped) |
+| VSTest adapter tests | `tests/specs.BDD.VSTestAdapter.Tests` | NUnit | 282 (8 pending fixture specs reported as Skipped) |
 | End-to-end VSTest | `tests/specs.BDD.IntegrationTests` | Specs VSTest adapter | 34 (5 pending) |
 | MTP runner tests | `tests/mtp/specs.BDD.TestingPlatform.Tests` | NUnit on MTP | 70 |
 | End-to-end MTP | `tests/mtp/specs.BDD.TestingPlatform.IntegrationTests` | Specs MTP runner | 34 (5 pending) |
 
-`Specs.sln` reports 800 results (787 passed, 13 skipped); `Specs.Mtp.slnx` reports 104 (99 passed, 5 skipped). Skipped results are pending specs and are expected. See [Testing](Testing) for details.
+`Specs.sln` reports 810 results (797 passed, 13 skipped); `Specs.Mtp.slnx` reports 104 (99 passed, 5 skipped). Skipped results are pending specs and are expected. See [Testing](Testing) for details.
 
 ## Packing Locally
 
@@ -93,9 +104,9 @@ Without a `v*` tag in history, MinVer produces versions like `0.0.0-alpha.0.N`. 
 
 **Required extension:** C# Dev Kit (`ms-dotnettools.csdevkit`).
 
-1. Open the repo folder. [.vscode/settings.json](https://github.com/yozepi/Specs/blob/develop/.vscode/settings.json) sets `dotnet.defaultSolution` to `Specs.sln`.
+1. Open the repo folder. [.vscode/settings.json](https://github.com/yozepi/Specs/blob/main/.vscode/settings.json) sets `dotnet.defaultSolution` to `Specs.sln`.
 2. Use the **Testing** view to run or debug specs. VS Code ignores Test Explorer hierarchy hints, so each spec shows its full `Feature → context → spec` path in its name.
-3. Pre-configured tasks in [.vscode/tasks.json](https://github.com/yozepi/Specs/blob/develop/.vscode/tasks.json):
+3. Pre-configured tasks in [.vscode/tasks.json](https://github.com/yozepi/Specs/blob/main/.vscode/tasks.json):
 
 | Task | Command |
 |------|---------|
@@ -105,7 +116,7 @@ Without a `v*` tag in history, MinVer produces versions like `0.0.0-alpha.0.N`. 
 | `test-with-coverage` | Same, with coverage properties |
 | `clean`, `restore`, `publish` | Solution-wide |
 
-4. Launch configurations in [.vscode/launch.json](https://github.com/yozepi/Specs/blob/develop/.vscode/launch.json): **Run Unit Tests**, **Debug Unit Tests** (prompts for a `FullyQualifiedName~` filter), **Debug Current Test File**, and **.NET Core Attach**.
+4. Launch configurations in [.vscode/launch.json](https://github.com/yozepi/Specs/blob/main/.vscode/launch.json): **Run Unit Tests**, **Debug Unit Tests** (prompts for a `FullyQualifiedName~` filter), **Debug Current Test File**, and **.NET Core Attach**.
 
 ## Common Setup Issues
 

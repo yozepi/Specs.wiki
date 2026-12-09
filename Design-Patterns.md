@@ -52,7 +52,7 @@ flowchart TD
 
 ### Implementation
 
-From [ContextualTestCaseBuilder.cs](https://github.com/yozepi/Specs/blob/develop/src/specs.core/Framework/Processors/TestCases/ContextualTestCaseBuilder.cs) — ancestors' actions are collected first, then composed into single delegates:
+From [ContextualTestCaseBuilder.cs](https://github.com/yozepi/Specs/blob/main/src/specs.core/Framework/Processors/TestCases/ContextualTestCaseBuilder.cs) — ancestors' actions are collected first, then composed into single delegates:
 
 ```csharp
 setupEach.AddRange(CollectAncestorAndSelfSetupEachActions());
@@ -140,7 +140,7 @@ Runners treat every level uniformly. The once-per-node walk only needs `OwnSetup
 
 ### Implementation
 
-From [Specifications.cs](https://github.com/yozepi/Specs/blob/develop/src/specs.specification/Specifications.cs):
+From [Specifications.cs](https://github.com/yozepi/Specs/blob/main/src/specs.specification/Specifications.cs):
 
 ```csharp
 private void contextCallBack(IContextualTestCaseBuilder childCoreBuilder, Action action)
@@ -176,36 +176,45 @@ Every runner, and every mode within a runner, must run hooks in exactly the same
 
 ### Implementation
 
-From [TestCaseExecutor.cs](https://github.com/yozepi/Specs/blob/develop/src/specs.core/Framework/Processors/TestExecutors/TestCaseExecutor.cs):
+Abridged from [TestCaseExecutor.cs](https://github.com/yozepi/Specs/blob/main/src/specs.core/Framework/Processors/TestExecutors/TestCaseExecutor.cs):
 
 ```csharp
 testContext.SetupOnce();
-
-foreach (var test in tests)
+try
 {
-    if (cancellationToken.IsCancellationRequested)
-        break;
-
-    testContext.SetupEach();
-
-    try
+    foreach (var test in tests)
     {
-        ActExceptionContext.Run(testContext.Act, test.Test);
-        logger.LogAssertSuccess(test.Description);
-    }
-    catch (Exception ex)
-    {
-        logger.LogAssertFailure(ex, test.Description);
-        if (settings.StopOnAssertFailure)
+        if (cancellationToken.IsCancellationRequested)
+            break;
+
+        Exception? failure = null;
+        Exception? fatal = null;
+        try
         {
-            throw;
+            testContext.SetupEach();
+            try { ActExceptionContext.Run(testContext.Act, test.Test); }
+            catch (Exception ex) { failure = ex; }
+        }
+        catch (Exception setupEx) { fatal = setupEx; }
+
+        // Teardown always runs; the outcome is reported afterwards so a throwing AfterEach fails the spec.
+        try { testContext.TeardownEach(); }
+        catch (Exception teardownEx) { fatal ??= teardownEx; failure ??= teardownEx; }
+
+        if (fatal != null) { logger.LogAssertFailure(failure ?? fatal, test.Description); throw fatal; }
+
+        if (failure == null) logger.LogAssertSuccess(test.Description);
+        else
+        {
+            logger.LogAssertFailure(failure, test.Description);
+            if (settings.StopOnAssertFailure) throw failure;
         }
     }
-
-    testContext.TeardownEach();
 }
-
-testContext.TeardownOnce();
+finally
+{
+    testContext.TeardownOnce();   // a TeardownOnce failure never masks an earlier run failure
+}
 ```
 
 ### Why This Pattern
@@ -222,7 +231,7 @@ The core must not depend on VSTest, Microsoft.Testing.Platform, or any other hos
 
 ### Solution
 
-Three small public interfaces in [specs.core/Framework/Adapters](https://github.com/yozepi/Specs/blob/develop/src/specs.core/Framework/Adapters):
+Three small public interfaces in [specs.core/Framework/Adapters](https://github.com/yozepi/Specs/blob/main/src/specs.core/Framework/Adapters):
 
 | Interface | Responsibility | Built-in implementation |
 |-----------|---------------|-------------------------|
@@ -244,7 +253,7 @@ Two runners need identical discovery, root lifecycle, pending/grouped routing, a
 
 ### Solution
 
-The runner-agnostic code in [src/shared/specs.BDD.Runner](https://github.com/yozepi/Specs/blob/develop/src/shared/specs.BDD.Runner) is generic over the host's test handle and reports through `ISpecRunListener<TTest>`. Each runner contributes only a listener.
+The runner-agnostic code in [src/shared/specs.BDD.Runner](https://github.com/yozepi/Specs/blob/main/src/shared/specs.BDD.Runner) is generic over the host's test handle and reports through `ISpecRunListener<TTest>`. Each runner contributes only a listener.
 
 ```mermaid
 ---
@@ -341,9 +350,9 @@ flowchart TD
 | Layer | Strategy | Example |
 |-------|----------|---------|
 | Builder / public API | Validate arguments eagerly | `ThrowIfNull` / `ThrowIfNullOrWhiteSpace` on descriptions, delegates, and executor constructor arguments |
-| Per spec | Fail only that spec; continue | `Act` or `It` exceptions → `LogAssertFailure`; `AfterEach` still runs |
+| Per spec | Fail only that spec; continue | `Act` or `It` exceptions → `LogAssertFailure`; `AfterEach` still runs, and a throwing `AfterEach` fails the spec (an earlier failure is kept) |
 | Per context | `BeforeAll` failure fails the subtree | Selected specs under the node are reported failed; that node's `AfterAll` is skipped |
-| Cleanup | Best-effort | `AfterAll` exceptions are swallowed |
+| Cleanup | Teardown always runs; root failures reported | `AfterEach` / `AfterAll` run even after a failure, and a `TeardownOnce` failure never masks the original exception. A throwing root (constructor) `AfterAll` fails the last passing spec and logs `AfterAll failed: …`; nested `AfterAll` exceptions are swallowed |
 | Discovery | Never abort the run | `InvalidSpecificationException` and other per-class errors become host warnings; `ReflectionTypeLoadException` keeps the types that loaded; a missing PDB yields no location |
 | Unreached specs | Report explicitly | Specs not reached because of a lifecycle fault are reported failed, never left "not run" |
 

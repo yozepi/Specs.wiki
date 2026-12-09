@@ -50,9 +50,9 @@ flowchart TD
 
 | Pipeline | Trigger | Purpose |
 |----------|---------|---------|
-| [.github/workflows/ci.yml](https://github.com/yozepi/Specs/blob/develop/.github/workflows/ci.yml) | Push to `main`, any pull request | Restore → build (Release) → test `Specs.sln` → test `Specs.Mtp.slnx` (from `tests/mtp`) → pack → smoke-test templates → upload `packages` artifact |
-| [.github/workflows/release.yml](https://github.com/yozepi/Specs/blob/develop/.github/workflows/release.yml) | Push of a `v*` tag | Same build / test / pack / smoke test, then NuGet login (OIDC) → push all `.nupkg` (+ `.snupkg`) to nuget.org with `--skip-duplicate` → create a GitHub Release (`--prerelease` when the tag contains `-`) |
-| [.github/workflows/wiki.yml](https://github.com/yozepi/Specs/blob/develop/.github/workflows/wiki.yml) | Push to `main` touching `documents/wiki/**`, or manual dispatch | Mirror `documents/wiki/` (minus `wiki-preferences.md`) into the GitHub Wiki, rewriting repo-relative source links to `github.com/.../blob/main/...` |
+| [.github/workflows/ci.yml](https://github.com/yozepi/Specs/blob/main/.github/workflows/ci.yml) | Push to `main`, any pull request — skipped when only docs change (`**/*.md`, `documents/**`, `memory-bank/**`, `LICENSE`, `.github/skills/**`) | Restore → build (Release) → test `Specs.sln` → test `Specs.Mtp.slnx` (from `tests/mtp`) → pack → smoke-test templates → upload `packages` artifact |
+| [.github/workflows/release.yml](https://github.com/yozepi/Specs/blob/main/.github/workflows/release.yml) | Push of a `v*` tag | Same build / test / pack / smoke test, then NuGet login (OIDC) → push all `.nupkg` (+ `.snupkg`) to nuget.org with `--skip-duplicate` → create a GitHub Release (`--prerelease` when the tag contains `-`) |
+| [.github/workflows/wiki.yml](https://github.com/yozepi/Specs/blob/main/.github/workflows/wiki.yml) | Push to `main` touching `documents/wiki/**`, or manual dispatch | Mirror `documents/wiki/` (minus `wiki-preferences.md`) into the GitHub Wiki, rewriting repo-relative source links to `github.com/.../blob/main/...` |
 
 Both workflows check out with `fetch-depth: 0` (MinVer needs tags and history) and use `actions/setup-dotnet` with `global-json-file: global.json`. Every root command names `Specs.sln` because the root holds two solutions.
 
@@ -75,9 +75,9 @@ A broken template or package fails CI and blocks the release.
 | `specs.BDD.MTP` | `src/specs.BDD.TestingPlatform` | MTP framework + embedded `specs.BDD.dll` + `build/specs.BDD.MTP.props` (also in `buildMultiTargeting/`) |
 | `specs.BDD.Templates` | `src/specs.BDD.Templates` | `PackageType=Template`; content only (no assembly, dependencies, or symbols) |
 
-The authoring API (`src/specs.specification`) is `IsPackable=false`. Both runners reference it with `PrivateAssets="all"`, and a target in [Directory.Build.props](https://github.com/yozepi/Specs/blob/develop/Directory.Build.props) packs its `.dll` and `.xml` into each runner's `lib/` folder and its `.pdb` into the runner's `.snupkg`. In-repo projects that use the authoring API must reference `specs.BDD.csproj` directly, because it no longer flows through the runner reference.
+The authoring API (`src/specs.specification`) is `IsPackable=false`. Both runners reference it with `PrivateAssets="all"`, and a target in [Directory.Build.props](https://github.com/yozepi/Specs/blob/main/Directory.Build.props) packs its `.dll` and `.xml` into each runner's `lib/` folder and its `.pdb` into the runner's `.snupkg`. In-repo projects that use the authoring API must reference `specs.BDD.csproj` directly, because it no longer flows through the runner reference.
 
-Shared package metadata comes from [Directory.Build.props](https://github.com/yozepi/Specs/blob/develop/Directory.Build.props): author, MIT license expression, repository/project URL, `.snupkg` symbols with SourceLink, XML documentation, and `ContinuousIntegrationBuild` when running on GitHub Actions.
+Shared package metadata comes from [Directory.Build.props](https://github.com/yozepi/Specs/blob/main/Directory.Build.props): author, MIT license expression, repository/project URL, `.snupkg` symbols with SourceLink, XML documentation, and `ContinuousIntegrationBuild` when running on GitHub Actions.
 
 > NuGet only auto-imports `build/<PackageId>.props`, which is why the MTP props file is named `specs.BDD.MTP.props` rather than after the assembly.
 
@@ -90,13 +90,13 @@ Versions come from git tags via [MinVer](https://github.com/adamralph/minver) (t
 | Commit tagged `v1.2.0` | `1.2.0` |
 | Commit tagged `v1.3.0-beta.1` | `1.3.0-beta.1` (GitHub Release marked prerelease) |
 | N commits after `v1.2.0` | `1.2.1-alpha.0.N` |
-| No `v*` tag reachable (current state) | `0.0.0-alpha.0.N` |
+| No `v*` tag reachable (e.g. a shallow clone) | `0.0.0-alpha.0.N` |
 
 `specs.BDD.Templates` stamps its own version into each `template.json` at pack time (`StampTemplateVersion` target), so a template defaults to runner packages from the same release.
 
 ## Releasing
 
-### One-time setup (not yet done)
+### One-time setup
 
 | Requirement | Where |
 |-------------|-------|

@@ -117,11 +117,11 @@ flowchart TD
 
 | Container | Folder | Package ID | Runtime dependencies |
 |-----------|--------|------------|----------------------|
-| `specs.core` | [src/specs.core](https://github.com/yozepi/Specs/blob/develop/src/specs.core) | `specs.core` | None |
-| `specs.BDD` | [src/specs.specification](https://github.com/yozepi/Specs/blob/develop/src/specs.specification) | None (embedded in both runner packages) | `specs.core` |
-| `specs.BDD.VSTestAdapter` | [src/specs.BDD.VSTestAdapter](https://github.com/yozepi/Specs/blob/develop/src/specs.BDD.VSTestAdapter) | `specs.BDD.VSTest` | `specs.core`, Microsoft.TestPlatform.ObjectModel, System.Reflection.Metadata |
-| `specs.BDD.TestingPlatform` | [src/specs.BDD.TestingPlatform](https://github.com/yozepi/Specs/blob/develop/src/specs.BDD.TestingPlatform) | `specs.BDD.MTP` | `specs.core`, Microsoft.Testing.Platform (+ MSBuild), System.Reflection.Metadata |
-| `specs.BDD.Templates` | [src/specs.BDD.Templates](https://github.com/yozepi/Specs/blob/develop/src/specs.BDD.Templates) | `specs.BDD.Templates` | None (content only) |
+| `specs.core` | [src/specs.core](https://github.com/yozepi/Specs/blob/main/src/specs.core) | `specs.core` | None |
+| `specs.BDD` | [src/specs.specification](https://github.com/yozepi/Specs/blob/main/src/specs.specification) | None (embedded in both runner packages) | `specs.core` |
+| `specs.BDD.VSTestAdapter` | [src/specs.BDD.VSTestAdapter](https://github.com/yozepi/Specs/blob/main/src/specs.BDD.VSTestAdapter) | `specs.BDD.VSTest` | `specs.core`, Microsoft.TestPlatform.ObjectModel, System.Reflection.Metadata |
+| `specs.BDD.TestingPlatform` | [src/specs.BDD.TestingPlatform](https://github.com/yozepi/Specs/blob/main/src/specs.BDD.TestingPlatform) | `specs.BDD.MTP` | `specs.core`, Microsoft.Testing.Platform (+ MSBuild), System.Reflection.Metadata |
+| `specs.BDD.Templates` | [src/specs.BDD.Templates](https://github.com/yozepi/Specs/blob/main/src/specs.BDD.Templates) | `specs.BDD.Templates` | None (content only) |
 
 > The VSTest assembly keeps the name `specs.BDD.VSTestAdapter.dll` because VSTest only loads assemblies ending in `TestAdapter.dll`; only the package ID differs.
 
@@ -171,11 +171,11 @@ flowchart TD
 
 | Component | Responsibility | Source |
 |-----------|---------------|--------|
-| `ContextualTestCaseBuilder` / `IContextualTestCaseBuilder` | Fluent `AddSetupOnce`, `AddSetupEach`, `AddAct`, `AddTest`, `AddPendingTest`, `AddTestLocation`, `AddTeardownEach`, `AddTeardownOnce`, `ChildTestCase`, `Build` | [ContextualTestCaseBuilder.cs](https://github.com/yozepi/Specs/blob/develop/src/specs.core/Framework/Processors/TestCases/ContextualTestCaseBuilder.cs) |
-| `ContextualTestCase` / `ITestCase` | Immutable node: cascaded and own once-actions, `Tests`, `PendingTests`, `TestLocations`, `ChildContexts` | [ITestCase.cs](https://github.com/yozepi/Specs/blob/develop/src/specs.core/Framework/Processors/TestCases/ITestCase.cs) |
-| `TestCaseExecutor` | `SetupOnce` → per test (`SetupEach` → `Act` + test → `TeardownEach`) → `TeardownOnce`; honours `StopOnAssertFailure` and a `CancellationToken` | [TestCaseExecutor.cs](https://github.com/yozepi/Specs/blob/develop/src/specs.core/Framework/Processors/TestExecutors/TestCaseExecutor.cs) |
-| `ActExceptionContext` | Runs `Act` + test together; an `Act` exception fails only that spec unless a `ShouldThrow<T>` verifier handles it | [ActExceptionContext.cs](https://github.com/yozepi/Specs/blob/develop/src/specs.core/Framework/Processors/TestExecutors/ActExceptionContext.cs) |
-| `ITestContextAdapter`, `ITestProviderAdapter`, `ILoggingAdapter`, `TestContextAdapter`, `TestInstance` | Host-supplied lifecycle, selected tests, and result logging | [Adapters/](https://github.com/yozepi/Specs/blob/develop/src/specs.core/Framework/Adapters) |
+| `ContextualTestCaseBuilder` / `IContextualTestCaseBuilder` | Fluent `AddSetupOnce`, `AddSetupEach`, `AddAct`, `AddTest`, `AddPendingTest`, `AddTestLocation`, `AddTeardownEach`, `AddTeardownOnce`, `ChildTestCase`, `Build` | [ContextualTestCaseBuilder.cs](https://github.com/yozepi/Specs/blob/main/src/specs.core/Framework/Processors/TestCases/ContextualTestCaseBuilder.cs) |
+| `ContextualTestCase` / `ITestCase` | Immutable node: cascaded and own once-actions, `Tests`, `PendingTests`, `TestLocations`, `ChildContexts` | [ITestCase.cs](https://github.com/yozepi/Specs/blob/main/src/specs.core/Framework/Processors/TestCases/ITestCase.cs) |
+| `TestCaseExecutor` | `SetupOnce` → per test (`SetupEach` → `Act` + test → `TeardownEach`) → `TeardownOnce`; teardown always runs, a throwing `TeardownEach` fails the spec, and a `TeardownOnce` failure never masks an earlier one; honours `StopOnAssertFailure` and a `CancellationToken` | [TestCaseExecutor.cs](https://github.com/yozepi/Specs/blob/main/src/specs.core/Framework/Processors/TestExecutors/TestCaseExecutor.cs) |
+| `ActExceptionContext` | Runs `Act` + test together; an `Act` exception fails only that spec unless a `ShouldThrow<T>` verifier handles it | [ActExceptionContext.cs](https://github.com/yozepi/Specs/blob/main/src/specs.core/Framework/Processors/TestExecutors/ActExceptionContext.cs) |
+| `ITestContextAdapter`, `ITestProviderAdapter`, `ILoggingAdapter`, `TestContextAdapter`, `TestInstance` | Host-supplied lifecycle, selected tests, and result logging | [Adapters/](https://github.com/yozepi/Specs/blob/main/src/specs.core/Framework/Adapters) |
 
 ### specs.BDD
 
@@ -217,11 +217,11 @@ flowchart TD
     classDef external fill:#E8A838,stroke:#B07D20,color:#fff
 ```
 
-`Specifications` keeps a pointer to the builder of the currently open scope. Opening `Describe[...]` / `Context[...]` swaps the pointer to a child builder while the block runs and restores it afterwards, so `BeforeEach(...)` or `It[...]` inside a block attach to that block. See [Specifications.cs](https://github.com/yozepi/Specs/blob/develop/src/specs.specification/Specifications.cs).
+`Specifications` keeps a pointer to the builder of the currently open scope. Opening `Describe[...]` / `Context[...]` swaps the pointer to a child builder while the block runs and restores it afterwards, so `BeforeEach(...)` or `It[...]` inside a block attach to that block. See [Specifications.cs](https://github.com/yozepi/Specs/blob/main/src/specs.specification/Specifications.cs).
 
 ### Shared runner core (`specs.BDD.Runner`)
 
-Linked source in [src/shared/specs.BDD.Runner](https://github.com/yozepi/Specs/blob/develop/src/shared/specs.BDD.Runner), compiled (as `internal` types) into both runners. It has no `.csproj`.
+Linked source in [src/shared/specs.BDD.Runner](https://github.com/yozepi/Specs/blob/main/src/shared/specs.BDD.Runner), compiled (as `internal` types) into both runners. It has no `.csproj`.
 
 ```mermaid
 ---
@@ -266,7 +266,7 @@ flowchart TD
 |-----------|---------------|
 | `SpecificationClassScanner`, `ContextMethodScanner` | Find non-abstract `Specifications` subclasses and their `[Feature]` methods; a class with none raises `InvalidSpecificationException` |
 | `SuiteTreeBuilder` | Instantiates the suite once and registers each `[Feature]` method as a named child context (description, or method name when none). Used by both discovery and execution |
-| `SuiteRunner` | Splits a selection into grouped / pending / regular items; runs the root (constructor-registered) `BeforeAll` / `AfterAll` once per class |
+| `SuiteRunner` | Splits a selection into grouped / pending / regular items; runs the root (constructor-registered) `BeforeAll` / `AfterAll` once per class. A throwing root `AfterAll` is reported as a failure on the last passing spec and logged as `AfterAll failed: …` |
 | `SelectionTreeWalker<TTest>` | Depth-first walk that fires each live node's own `BeforeAll` / `AfterAll` exactly once and delegates the per-test loop to `TestCaseExecutor` |
 | `GroupedSubtreeRunner` | Runs a whole `[Feature]` subtree and returns a `GroupedReport` (NSpec-style tree, tallies, failures) |
 | `GroupingSettings` | Resolves the effective `ReportingLevel` and marker style |
@@ -402,9 +402,9 @@ sequenceDiagram
             SW->>SW: node BeforeAll (once)
             SW->>EXE: ProcessTestCase(token)
             EXE-->>VST: results via listener
-            SW->>SW: node AfterAll (once)
+            SW->>SW: node AfterAll (once, best-effort)
         end
-        SR->>SR: root AfterAll (best-effort)
+        SR->>SR: root AfterAll (failure → last passed spec fails)
     end
 ```
 
